@@ -5,13 +5,18 @@ import ChatHeader from "./ChatHeader";
 import ChatBubble from "./ChatBubble";
 import ChatInput from "./ChatInput";
 import TypingIndicator from "./TypingIndicator";
+import InitialScreen from "./InitialScreen";
+import FeedbackPanel from "./FeedbackPanel";
 
 export interface Message {
   id: string;
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
+  feedbackState?: "positive" | "negative" | null;
 }
+
+type Screen = "initial" | "chat" | "feedback";
 
 const WELCOME_MESSAGE: Message = {
   id: "welcome",
@@ -21,8 +26,10 @@ const WELCOME_MESSAGE: Message = {
 };
 
 export default function ChatWindow() {
+  const [screen, setScreen] = useState<Screen>("initial");
   const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -32,6 +39,11 @@ export default function ChatWindow() {
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+
+  const handleSelectQuestion = (question: string) => {
+    setScreen("chat");
+    handleSendMessage(question);
+  };
 
   const handleSendMessage = async (content: string) => {
     const userMessage: Message = {
@@ -92,22 +104,68 @@ export default function ChatWindow() {
     }
   };
 
+  const handleFeedback = (messageId: string, type: "positive" | "negative") => {
+    setMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === messageId ? { ...msg, feedbackState: type } : msg
+      )
+    );
+  };
+
+  const handleSubmitFeedback = (rating: number, comment: string, feedbackType: "positive" | "negative") => {
+    console.log("Feedback submitted:", { rating, comment, feedbackType });
+    setScreen("initial");
+    setMessages([WELCOME_MESSAGE]);
+  };
+
+  const handleSkipFeedback = () => {
+    setScreen("initial");
+    setMessages([WELCOME_MESSAGE]);
+  };
+
+  const handleQuickAction = (action: string) => {
+    if (action === "hint") {
+      setShowSuggestions(!showSuggestions);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#F4F6FA] flex items-center justify-center p-4">
       <div className="w-full max-w-2xl h-[700px] max-h-[90vh] bg-white rounded-[24px] shadow-[0_25px_80px_rgba(14,39,88,0.15)] overflow-hidden flex flex-col">
-        <ChatHeader />
+        <ChatHeader onClose={() => setScreen("initial")} showClose={screen === "chat"} />
 
-        <main className="flex-1 overflow-y-auto p-6 bg-[#FAFBFF]">
-          <div className="space-y-4">
-            {messages.map((message) => (
-              <ChatBubble key={message.id} message={message} />
-            ))}
-            {isLoading && <TypingIndicator />}
-            <div ref={messagesEndRef} />
-          </div>
-        </main>
+        {screen === "initial" && (
+          <InitialScreen onSelectQuestion={handleSelectQuestion} />
+        )}
 
-        <ChatInput onSend={handleSendMessage} isLoading={isLoading} />
+        {screen === "chat" && (
+          <>
+            <main className="flex-1 overflow-y-auto p-6 bg-[#FAFBFF]">
+              <div className="space-y-4">
+                {messages.map((message) => (
+                  <ChatBubble
+                    key={message.id}
+                    message={message}
+                    onFeedback={message.role === "assistant" ? handleFeedback : undefined}
+                    feedbackState={message.feedbackState}
+                  />
+                ))}
+                {isLoading && <TypingIndicator />}
+                <div ref={messagesEndRef} />
+              </div>
+            </main>
+
+            <ChatInput onSend={handleSendMessage} isLoading={isLoading} onQuickAction={handleQuickAction} />
+          </>
+        )}
+
+        {screen === "feedback" && (
+          <FeedbackPanel
+            onSubmit={handleSubmitFeedback}
+            onSkip={handleSkipFeedback}
+            onClose={() => setScreen("chat")}
+          />
+        )}
       </div>
     </div>
   );

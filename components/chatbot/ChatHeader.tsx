@@ -1,6 +1,13 @@
 "use client";
 
-export default function ChatHeader() {
+import { ArrowLeft, X } from "lucide-react";
+
+interface ChatHeaderProps {
+  onClose?: () => void;
+  showClose?: boolean;
+}
+
+export default function ChatHeader({ onClose, showClose }: ChatHeaderProps) {
   return (
     <header
       className="px-6 py-5 text-white relative overflow-hidden"
@@ -14,6 +21,15 @@ export default function ChatHeader() {
       </div>
 
       <div className="relative flex items-center gap-4">
+        {showClose && onClose && (
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-white/20 rounded-full transition-all duration-200"
+          >
+            <ArrowLeft size={20} />
+          </button>
+        )}
+
         <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg">
           <svg
             width="28"
@@ -23,7 +39,7 @@ export default function ChatHeader() {
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
-              d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12 20C7.58 20 4 16.42 4 12C4 7.58 7.58 4 12 4C16.42 4 20 7.58 20 12C20 16.42 16.42 20 12 20ZM12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z"
+              d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM12.5 7H11V13L16.25 16.15L17 14.92L12.5 12.25V7Z"
               fill="currentColor"
             />
           </svg>
@@ -45,6 +61,15 @@ export default function ChatHeader() {
           </span>
           <span className="text-sm font-medium">En línea</span>
         </div>
+
+        {showClose && onClose && (
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-white/20 rounded-full transition-all duration-200"
+          >
+            <X size={20} />
+          </button>
+        )}
       </div>
     </header>
   );
