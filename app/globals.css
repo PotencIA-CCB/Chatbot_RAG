@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap');
+
+:root {
+  --color-primary: #003087;
+  --color-primary-medium: #004BB5;
+  --color-primary-soft: #E8EEFB;
+  --color-accent: #00C8FF;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F4F6FA;
+  --color-foreground: #141D2E;
+  --color-muted: #5A6070;
+  --color-border: #DADEE7;
+  --radius: 14px;
+  --shadow-brand: 0 10px 30px rgba(14, 39, 88, 0.08);
+  --shadow-brand-lg: 0 20px 50px rgba(14, 39, 88, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: 'Inter', 'Barlow', sans-serif;
+  background: var(--color-surface-alt);
+  color: var(--color-foreground);
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
