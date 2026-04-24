@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, FormEvent } from "react";
-import { Send } from "lucide-react";
+import { useState, FormEvent, useRef, useEffect } from "react";
+import { Send, Bot } from "lucide-react";
 
 interface ChatInputProps {
   onSend: (message: string) => Promise<void>;
@@ -10,6 +10,13 @@ interface ChatInputProps {
 
 export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
   const [input, setInput] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!isLoading && inputRef.current) {
+      inputRef.current.focus();
+    }
+  }, [isLoading]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -21,31 +28,48 @@ export default function ChatInput({ onSend, isLoading }: ChatInputProps) {
   };
 
   return (
-    <footer className="bg-surface border-t border-border p-4">
+    <footer className="bg-white border-t border-[#DADEE7] p-4">
       <form
         onSubmit={handleSubmit}
-        className="max-w-3xl mx-auto flex gap-3"
+        className="flex items-center gap-3"
       >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Escribe tu pregunta aquí..."
-          disabled={isLoading}
-          className="flex-1 bg-surface-alt border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary-medium focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-        />
+        <div className="flex-1 relative">
+          <input
+            ref={inputRef}
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="Escribe tu pregunta sobre el Mástér IA..."
+            disabled={isLoading}
+            className="w-full bg-[#F4F6FA] border border-[#DADEE7] rounded-2xl px-5 py-4 pr-12 text-[#141D2E] placeholder:text-[#5A6070] focus:outline-none focus:ring-2 focus:ring-[#004BB5] focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed transition-all text-base"
+          />
+          <div className="absolute right-4 top-1/2 -translate-y-1/2">
+            <Bot size={20} className="text-[#5A6070]" />
+          </div>
+        </div>
+
         <button
           type="submit"
           disabled={!input.trim() || isLoading}
-          className="bg-accent hover:bg-accent/90 disabled:bg-border disabled:cursor-not-allowed text-primary-deep font-semibold rounded-xl px-6 py-3 transition-all flex items-center gap-2 shadow-brand hover:shadow-brand-lg"
+          className="flex items-center justify-center w-14 h-14 bg-gradient-to-br from-[#00C8FF] to-[#00B8E6] hover:from-[#00B8E6] hover:to-[#00A8D6] disabled:from-[#DADEE7] disabled:to-[#E8EEFB] disabled:cursor-not-allowed text-white disabled:text-[#5A6070] font-semibold rounded-2xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:shadow-none active:scale-95"
         >
-          <span className="hidden sm:inline">Enviar</span>
-          <Send size={18} />
+          {isLoading ? (
+            <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+          ) : (
+            <Send size={22} />
+          )}
         </button>
       </form>
-      <p className="max-w-3xl mx-auto mt-2 text-xs text-muted text-center">
-        Mástér IA puede cometer errores. Verifica información importante.
-      </p>
+
+      <div className="flex items-center justify-between mt-3 px-1">
+        <p className="text-xs text-[#5A6070]">
+          Mástér IA puede cometer errores. Verifica información importante.
+        </p>
+        <div className="flex items-center gap-1 text-xs text-[#5A6070]">
+          <span>Impulsado por</span>
+          <span className="font-semibold text-[#003087]">Groq AI</span>
+        </div>
+      </div>
     </footer>
   );
 }

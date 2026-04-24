@@ -20,7 +20,7 @@ export default function ChatBubble({ message }: ChatBubbleProps) {
   if (isSystem) {
     return (
       <div className="flex justify-center">
-        <div className="bg-surface border border-border rounded-xl px-4 py-2 text-sm text-muted">
+        <div className="bg-[#E8EEFB] rounded-2xl px-5 py-3 text-sm text-[#5A6070] font-medium">
           {message.content}
         </div>
       </div>
@@ -30,16 +30,19 @@ export default function ChatBubble({ message }: ChatBubbleProps) {
   return (
     <div className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-brand ${
+        className={`max-w-[85%] rounded-3xl px-5 py-4 shadow-sm transition-all ${
           isUser
-            ? "bg-primary-medium text-white rounded-br-md"
-            : "bg-surface border border-border text-foreground rounded-bl-md"
+            ? "bg-gradient-to-br from-[#004BB5] to-[#003087] text-white rounded-br-sm"
+            : "bg-white border border-[#DADEE7] text-[#141D2E] rounded-bl-sm"
         }`}
+        style={!isUser ? { boxShadow: "0 4px 20px rgba(14, 39, 88, 0.08)" } : {}}
       >
-        <p className="whitespace-pre-wrap break-words">{message.content}</p>
+        <p className="whitespace-pre-wrap break-words leading-relaxed">
+          {message.content}
+        </p>
         <p
-          className={`text-xs mt-1 ${
-            isUser ? "text-white/70" : "text-muted"
+          className={`text-xs mt-2 ${
+            isUser ? "text-white/60" : "text-[#5A6070]"
           }`}
         >
           {formatTime(message.timestamp)}

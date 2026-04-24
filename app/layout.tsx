@@ -4,6 +4,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Mástér IA - Chatbot",
   description: "Asistente virtual del programa Mástér IA de la Cámara de Comercio de Barranquilla",
+  icons: {
+    icon: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
